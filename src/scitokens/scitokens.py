@@ -180,16 +180,16 @@ class SciToken(object):
         Given a serialized SciToken, load it into a SciTokens object.
 
         Verifies the claims pass the current set of validation scripts.
-        
+    
         :param str serialized_token: The serialized token.
         :param bool require_key: When True, require the key
         :param bool insecure: When True, allow insecure methods to verify the issuer,
                               including allowing "localhost" issuer (useful in testing).  Default=False
         """
-        
+    
         if require_key is not False:
             raise NotImplementedError()
-        
+    
         info = serialized_token.decode('utf8').split(".")
 
         if len(info) != 3 and len(info) != 4: # header, format, signature[, key]
@@ -199,28 +199,21 @@ class SciToken(object):
             raise MissingKeyException("No key present in serialized token")
 
         serialized_jwt = info[0] + "." + info[1] + "." + info[2]
-
-        unverified_headers = jwt.get_unverified_header(serialized_jwt)
         unverified_payload = jwt.decode(serialized_jwt, verify=False)
-        
-        # Get the public key from the issuer
-        keycache = KeyCache.KeyCache()
         issuer_public_key = keycache.getkeyinfo(unverified_payload['iss'],
                             key_id=unverified_headers['kid'],
                             insecure=insecure)
-        
-        claims = jwt.decode(serialized_token, issuer_public_key)
         # Do we have the private key?
         if len(info) == 4:
             to_return = SciToken(key = key)
         else:
-            to_return = SciToken()
-            
+            pass
+        
         to_return._verified_claims = claims
         to_return._serialized_token = serialized_token
         return to_return
-        
-        
+    
+    
         # Clean up all of the below
 
         key_decoded = base64.urlsafe_b64decode(key)
@@ -235,7 +228,6 @@ class SciToken(object):
             pwt = unverified_headers['pwt']
             st = SciToken.clone()
             st.deserialize(pwt, require_key=False)
-            headers = pwt.headers()
             if 'cwk' not in headers:
                 raise InvalidParentToken("Parent token MUST specify a child JWK.")
             # Validate the key type / curve matches.  TODO: what other headers to check?
@@ -271,10 +263,6 @@ class SciToken(object):
         )
         private_key = private_key_numbers.private_key(backends.default_backend())
         public_key  = public_key_numbers.public_key(backends.default_backend())
-
-        # TODO: check that public and private key match?
-
-        claims = jwt.decode(serialized_token, public_key, algorithm="EC256")
 
 
 class ValidationFailure(Exception):
