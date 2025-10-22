@@ -165,7 +165,7 @@ class SciToken(object):
         """
         Return a new, empty SciToken
         """
-        raise NotImplementedError()
+        return SciToken(parent=self)
 
     def _deserialize_key(self, key_serialized, unverified_headers):
         """
