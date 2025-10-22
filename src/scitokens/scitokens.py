@@ -375,6 +375,7 @@ class EnforcementError(Exception):
     """
     A generic error during the enforcement of a SciToken.
     """
+    pass
 
 class Enforcer(object):
 
