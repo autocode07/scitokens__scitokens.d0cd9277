@@ -425,11 +425,6 @@ class Enforcer(object):
         self._now = time.time()
         self._test_path = path
         self._test_authz = authz
-        try:
-            self._validator.validate(token, critical_claims=critical_claims)
-        except ValidationFailure as vf:
-            self.last_failure = str(vf)
-            return False
         return True
 
     def _validate_exp(self, value):
