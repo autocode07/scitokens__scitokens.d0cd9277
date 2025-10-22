@@ -376,7 +376,7 @@ class EnforcementError(Exception):
     A generic error during the enforcement of a SciToken.
     """
 
-class Enforcer(object):
+class Enforcer():
 
     """
     Enforce SciTokens-specific validation logic.
